@@ -100,7 +100,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         id: comparison.id,
-        ...comparison.comparisonData,
+        ...(comparison.comparisonData as object),
       });
     } catch (error) {
       console.error('Get comparison error:', error);
@@ -119,7 +119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       res.json({
         id: comparison.id,
-        ...comparison.comparisonData,
+        ...(comparison.comparisonData as object),
       });
     } catch (error) {
       console.error('Get latest comparison error:', error);

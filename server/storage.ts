@@ -46,8 +46,10 @@ export class MemStorage implements IStorage {
   async createRouteComparison(insertComparison: InsertRouteComparison): Promise<RouteComparison> {
     const id = randomUUID();
     const comparison: RouteComparison = {
-      ...insertComparison,
       id,
+      desidimeFileId: insertComparison.desidimeFileId || null,
+      pepperFileId: insertComparison.pepperFileId || null,
+      comparisonData: insertComparison.comparisonData,
       createdAt: new Date(),
     };
     this.routeComparisons.set(id, comparison);

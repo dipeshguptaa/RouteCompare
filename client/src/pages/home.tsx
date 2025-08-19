@@ -9,11 +9,16 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { Download } from "lucide-react";
+import { ComparisonResult } from "@shared/schema";
 
 interface UploadedFile {
   id: string;
   name: string;
   platform: string;
+}
+
+interface ComparisonResponse extends ComparisonResult {
+  id: string;
 }
 
 export default function Home() {
@@ -26,7 +31,7 @@ export default function Home() {
 
   // Compare routes mutation
   const compareMutation = useMutation({
-    mutationFn: async () => {
+    mutationFn: async (): Promise<ComparisonResponse> => {
       if (!desidimeFile || !pepperFile) {
         throw new Error("Both files are required");
       }
@@ -37,8 +42,8 @@ export default function Home() {
       });
       return response.json();
     },
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ["/api/comparison"] });
+    onSuccess: (data: ComparisonResponse) => {
+      queryClient.setQueryData(["/api/comparison"], data);
       toast({
         title: "Success",
         description: "Routes compared successfully",
@@ -54,9 +59,9 @@ export default function Home() {
   });
 
   // Get latest comparison
-  const { data: comparisonData, isLoading } = useQuery({
+  const { data: comparisonData, isLoading } = useQuery<ComparisonResponse>({
     queryKey: ["/api/comparison"],
-    enabled: false, // Only fetch after comparison
+    enabled: false, // Will be populated by mutation success
   });
 
   const handleAnalyzeRoutes = () => {
