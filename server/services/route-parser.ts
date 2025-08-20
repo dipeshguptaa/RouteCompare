@@ -191,46 +191,48 @@ export class RubyRouteParser {
   }
 }
 
-export function compareRoutes(desidimeRoutes: RouteAnalysis[], pepperRoutes: RouteAnalysis[]) {
+export function compareRoutes(projectARoutes: RouteAnalysis[], projectBRoutes: RouteAnalysis[], projectAName: string, projectBName: string) {
   const commonRoutes: RouteAnalysis[] = [];
-  const desidimeOnlyRoutes: RouteAnalysis[] = [];
-  const pepperOnlyRoutes: RouteAnalysis[] = [];
+  const projectAOnlyRoutes: RouteAnalysis[] = [];
+  const projectBOnlyRoutes: RouteAnalysis[] = [];
   
   // Find common routes
-  desidimeRoutes.forEach(desidimeRoute => {
-    const matchingPepperRoute = pepperRoutes.find(pepperRoute => 
-      pepperRoute.method === desidimeRoute.method && 
-      pepperRoute.path === desidimeRoute.path
+  projectARoutes.forEach(projectARoute => {
+    const matchingProjectBRoute = projectBRoutes.find(projectBRoute => 
+      projectBRoute.method === projectARoute.method && 
+      projectBRoute.path === projectARoute.path
     );
     
-    if (matchingPepperRoute) {
-      commonRoutes.push(desidimeRoute);
+    if (matchingProjectBRoute) {
+      commonRoutes.push(projectARoute);
     } else {
-      desidimeOnlyRoutes.push(desidimeRoute);
+      projectAOnlyRoutes.push(projectARoute);
     }
   });
   
-  // Find Pepper-only routes
-  pepperRoutes.forEach(pepperRoute => {
-    const matchingDesidimeRoute = desidimeRoutes.find(desidimeRoute => 
-      desidimeRoute.method === pepperRoute.method && 
-      desidimeRoute.path === pepperRoute.path
+  // Find Project B-only routes
+  projectBRoutes.forEach(projectBRoute => {
+    const matchingProjectARoute = projectARoutes.find(projectARoute => 
+      projectARoute.method === projectBRoute.method && 
+      projectARoute.path === projectBRoute.path
     );
     
-    if (!matchingDesidimeRoute) {
-      pepperOnlyRoutes.push(pepperRoute);
+    if (!matchingProjectARoute) {
+      projectBOnlyRoutes.push(projectBRoute);
     }
   });
   
   return {
     commonRoutes,
-    desidimeOnlyRoutes,
-    pepperOnlyRoutes,
+    projectAOnlyRoutes,
+    projectBOnlyRoutes,
+    projectAName,
+    projectBName,
     stats: {
-      totalRoutes: desidimeRoutes.length + pepperRoutes.length - commonRoutes.length,
+      totalRoutes: projectARoutes.length + projectBRoutes.length - commonRoutes.length,
       commonRoutes: commonRoutes.length,
-      desidimeOnly: desidimeOnlyRoutes.length,
-      pepperOnly: pepperOnlyRoutes.length,
+      projectAOnly: projectAOnlyRoutes.length,
+      projectBOnly: projectBOnlyRoutes.length,
     }
   };
 }

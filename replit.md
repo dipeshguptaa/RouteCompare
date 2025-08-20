@@ -2,9 +2,9 @@
 
 ## Overview
 
-This is a full-stack web application designed to compare Ruby on Rails routes files between two platforms: Desidime and Pepper. The application allows users to upload routes.rb files, parse them to extract route information, and perform detailed comparisons to identify common routes, platform-specific routes, and differences in route implementations.
+This is a full-stack web application designed to compare Ruby on Rails routes files between any two Rails projects. The application allows users to upload routes.rb files with custom project names, parse them to extract route information, and perform detailed comparisons to identify common routes, project-specific routes, and differences in route implementations.
 
-The system provides a visual interface for analyzing route similarities and differences, making it easier for developers to understand the routing structure across different applications or versions.
+The system provides a visual interface for analyzing route similarities and differences, making it easier for developers to understand the routing structure across different applications or versions. Originally built for comparing Desidime and Pepper platforms, it has been generalized to work with any Rails projects.
 
 ## User Preferences
 

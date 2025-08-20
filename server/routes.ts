@@ -28,8 +28,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       const { platform } = req.body;
-      if (!platform || !['desidime', 'pepper'].includes(platform)) {
-        return res.status(400).json({ message: "Invalid platform. Must be 'desidime' or 'pepper'" });
+      if (!platform || platform.trim() === '') {
+        return res.status(400).json({ message: "Platform name is required" });
       }
 
       const content = req.file.buffer.toString('utf-8');
@@ -51,30 +51,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Compare routes
   app.post("/api/compare", async (req, res) => {
     try {
-      const { desidimeFileId, pepperFileId } = req.body;
+      const { projectAFileId, projectBFileId } = req.body;
 
-      if (!desidimeFileId || !pepperFileId) {
+      if (!projectAFileId || !projectBFileId) {
         return res.status(400).json({ message: "Both file IDs are required" });
       }
 
-      const desidimeFile = await storage.getRouteFile(desidimeFileId);
-      const pepperFile = await storage.getRouteFile(pepperFileId);
+      const projectAFile = await storage.getRouteFile(projectAFileId);
+      const projectBFile = await storage.getRouteFile(projectBFileId);
 
-      if (!desidimeFile || !pepperFile) {
+      if (!projectAFile || !projectBFile) {
         return res.status(404).json({ message: "One or both files not found" });
       }
 
       // Parse routes from both files
-      const desidimeRoutes = RubyRouteParser.parseRoutesFile(desidimeFile.content);
-      const pepperRoutes = RubyRouteParser.parseRoutesFile(pepperFile.content);
+      const projectARoutes = RubyRouteParser.parseRoutesFile(projectAFile.content);
+      const projectBRoutes = RubyRouteParser.parseRoutesFile(projectBFile.content);
 
       // Compare routes
-      const comparisonResult = compareRoutes(desidimeRoutes, pepperRoutes);
+      const comparisonResult = compareRoutes(projectARoutes, projectBRoutes, projectAFile.platform, projectBFile.platform);
 
       // Save comparison result
       const savedComparison = await storage.createRouteComparison({
-        desidimeFileId,
-        pepperFileId,
+        projectAFileId,
+        projectBFileId,
+        projectAName: projectAFile.platform,
+        projectBName: projectBFile.platform,
         comparisonData: comparisonResult,
       });
 
@@ -145,14 +147,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         csv += `"✅ Both","${route.method}","${route.path}","${route.controller}","${route.action}","${route.helper || ''}","${route.type}"\n`;
       });
 
-      // Add Desidime-only routes
-      data.desidimeOnlyRoutes.forEach((route: any) => {
-        csv += `"🚫 Desidime Only","${route.method}","${route.path}","${route.controller}","${route.action}","${route.helper || ''}","${route.type}"\n`;
+      // Add Project A-only routes
+      data.projectAOnlyRoutes.forEach((route: any) => {
+        csv += `"🚫 ${data.projectAName} Only","${route.method}","${route.path}","${route.controller}","${route.action}","${route.helper || ''}","${route.type}"\n`;
       });
 
-      // Add Pepper-only routes
-      data.pepperOnlyRoutes.forEach((route: any) => {
-        csv += `"🚫 Pepper Only","${route.method}","${route.path}","${route.controller}","${route.action}","${route.helper || ''}","${route.type}"\n`;
+      // Add Project B-only routes
+      data.projectBOnlyRoutes.forEach((route: any) => {
+        csv += `"🚫 ${data.projectBName} Only","${route.method}","${route.path}","${route.controller}","${route.action}","${route.helper || ''}","${route.type}"\n`;
       });
 
       res.setHeader('Content-Type', 'text/csv');

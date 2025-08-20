@@ -47,8 +47,10 @@ export class MemStorage implements IStorage {
     const id = randomUUID();
     const comparison: RouteComparison = {
       id,
-      desidimeFileId: insertComparison.desidimeFileId || null,
-      pepperFileId: insertComparison.pepperFileId || null,
+      projectAFileId: insertComparison.projectAFileId || null,
+      projectBFileId: insertComparison.projectBFileId || null,
+      projectAName: insertComparison.projectAName,
+      projectBName: insertComparison.projectBName,
       comparisonData: insertComparison.comparisonData,
       createdAt: new Date(),
     };

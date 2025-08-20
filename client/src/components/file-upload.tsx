@@ -6,7 +6,7 @@ import { useToast } from "@/hooks/use-toast";
 import { Upload, File, CheckCircle } from "lucide-react";
 
 interface FileUploadProps {
-  platform: 'desidime' | 'pepper';
+  platform: string;
   onUpload: (file: { id: string; name: string; platform: string }) => void;
   uploadedFile?: { id: string; name: string; platform: string } | null;
   'data-testid'?: string;
@@ -95,7 +95,7 @@ export default function FileUpload({ platform, onUpload, uploadedFile, 'data-tes
     }
   };
 
-  const colorClass = platform === 'desidime' ? 'blue' : 'orange';
+  const colorClass = 'blue'; // Use consistent blue color for all uploads
 
   if (uploadedFile) {
     return (

@@ -22,8 +22,10 @@ interface ComparisonResponse extends ComparisonResult {
 }
 
 export default function Home() {
-  const [desidimeFile, setDesidimeFile] = useState<UploadedFile | null>(null);
-  const [pepperFile, setPepperFile] = useState<UploadedFile | null>(null);
+  const [projectAFile, setProjectAFile] = useState<UploadedFile | null>(null);
+  const [projectBFile, setProjectBFile] = useState<UploadedFile | null>(null);
+  const [projectAName, setProjectAName] = useState("Project A");
+  const [projectBName, setProjectBName] = useState("Project B");
   const [searchQuery, setSearchQuery] = useState("");
   const [methodFilter, setMethodFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState("all");
@@ -32,13 +34,13 @@ export default function Home() {
   // Compare routes mutation
   const compareMutation = useMutation({
     mutationFn: async (): Promise<ComparisonResponse> => {
-      if (!desidimeFile || !pepperFile) {
+      if (!projectAFile || !projectBFile) {
         throw new Error("Both files are required");
       }
       
       const response = await apiRequest("POST", "/api/compare", {
-        desidimeFileId: desidimeFile.id,
-        pepperFileId: pepperFile.id,
+        projectAFileId: projectAFile.id,
+        projectBFileId: projectBFile.id,
       });
       return response.json();
     },
@@ -65,10 +67,10 @@ export default function Home() {
   });
 
   const handleAnalyzeRoutes = () => {
-    if (!desidimeFile || !pepperFile) {
+    if (!projectAFile || !projectBFile) {
       toast({
         title: "Error", 
-        description: "Please upload both Desidime and Pepper routes files",
+        description: "Please upload both project routes files",
         variant: "destructive",
       });
       return;
@@ -118,7 +120,7 @@ export default function Home() {
               </div>
               <div>
                 <h1 className="text-xl font-bold text-slate-900">Rails Routes Comparator</h1>
-                <p className="text-sm text-slate-600">Compare Desidime & Pepper routes.rb files</p>
+                <p className="text-sm text-slate-600">Compare any two Rails application routes.rb files</p>
               </div>
             </div>
             <div className="flex items-center space-x-4">
@@ -152,26 +154,38 @@ export default function Home() {
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="space-y-4">
-                <label className="block text-sm font-medium text-slate-700">
-                  Desidime routes.rb
-                </label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    placeholder="Project A Name"
+                    value={projectAName}
+                    onChange={(e) => setProjectAName(e.target.value)}
+                    className="flex-1"
+                    data-testid="input-project-a-name"
+                  />
+                </div>
                 <FileUpload
-                  platform="desidime"
-                  onUpload={setDesidimeFile}
-                  uploadedFile={desidimeFile}
-                  data-testid="upload-desidime"
+                  platform={projectAName}
+                  onUpload={setProjectAFile}
+                  uploadedFile={projectAFile}
+                  data-testid="upload-project-a"
                 />
               </div>
 
               <div className="space-y-4">
-                <label className="block text-sm font-medium text-slate-700">
-                  Pepper routes.rb
-                </label>
+                <div className="flex items-center gap-2">
+                  <Input
+                    placeholder="Project B Name"
+                    value={projectBName}
+                    onChange={(e) => setProjectBName(e.target.value)}
+                    className="flex-1"
+                    data-testid="input-project-b-name"
+                  />
+                </div>
                 <FileUpload
-                  platform="pepper"
-                  onUpload={setPepperFile}
-                  uploadedFile={pepperFile}
-                  data-testid="upload-pepper"
+                  platform={projectBName}
+                  onUpload={setProjectBFile}
+                  uploadedFile={projectBFile}
+                  data-testid="upload-project-b"
                 />
               </div>
             </div>
@@ -179,7 +193,7 @@ export default function Home() {
             <div className="mt-6 flex justify-center">
               <Button
                 onClick={handleAnalyzeRoutes}
-                disabled={!desidimeFile || !pepperFile || compareMutation.isPending}
+                disabled={!projectAFile || !projectBFile || compareMutation.isPending}
                 data-testid="button-analyze"
               >
                 {compareMutation.isPending ? "Analyzing..." : "Analyze & Compare Routes"}

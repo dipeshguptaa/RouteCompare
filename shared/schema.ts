@@ -7,14 +7,16 @@ export const routeFiles = pgTable("route_files", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   name: text("name").notNull(),
   content: text("content").notNull(),
-  platform: text("platform").notNull(), // 'desidime' or 'pepper'
+  platform: text("platform").notNull(), // project name (e.g., 'project-a', 'project-b')
   uploadedAt: timestamp("uploaded_at").defaultNow().notNull(),
 });
 
 export const routeComparisons = pgTable("route_comparisons", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  desidimeFileId: varchar("desidime_file_id").references(() => routeFiles.id),
-  pepperFileId: varchar("pepper_file_id").references(() => routeFiles.id),
+  projectAFileId: varchar("project_a_file_id").references(() => routeFiles.id),
+  projectBFileId: varchar("project_b_file_id").references(() => routeFiles.id),
+  projectAName: text("project_a_name").notNull(),
+  projectBName: text("project_b_name").notNull(),
   comparisonData: json("comparison_data").notNull(),
   createdAt: timestamp("created_at").defaultNow().notNull(),
 });
@@ -48,13 +50,15 @@ export const routeAnalysisSchema = z.object({
 
 export const comparisonResultSchema = z.object({
   commonRoutes: z.array(routeAnalysisSchema),
-  desidimeOnlyRoutes: z.array(routeAnalysisSchema),
-  pepperOnlyRoutes: z.array(routeAnalysisSchema),
+  projectAOnlyRoutes: z.array(routeAnalysisSchema),
+  projectBOnlyRoutes: z.array(routeAnalysisSchema),
+  projectAName: z.string(),
+  projectBName: z.string(),
   stats: z.object({
     totalRoutes: z.number(),
     commonRoutes: z.number(),
-    desidimeOnly: z.number(),
-    pepperOnly: z.number(),
+    projectAOnly: z.number(),
+    projectBOnly: z.number(),
   }),
 });
 
